@@ -40,7 +40,7 @@ A document event has three top-level keys: `event`, `context` and `data`. For re
 - `event.environment`: `Test` or `Live`; never let a sandbox event resume a production flow
 - `data.documentId`: the key to your stored state
 - `data.status`: `InProgress`, `Completed`, `Declined`, `Revoked`, `Expired` and so on
-- `data.signerDetails[]`: each signer's `status`, `emailAddress` and `name`
+- `data.signerDetails[]`: each signer's `status`, `emailAddress` and `name`, and `declineMessage` for a signer who declined
 - `data.errorMessage` and `data.revokeMessage` when present
 
 Sample payloads for every event are in the Webhooks section under sample event data.
@@ -65,10 +65,13 @@ app = FastAPI()
 
 
 def verify(signature_header: str, raw_body: bytes) -> bool:
-    parts = dict(p.strip().split("=", 1) for p in signature_header.split(","))
-    t = parts.get("t")
-    if not t or abs(time.time() - int(t)) > TOLERANCE:
-        return False
+    try:
+        parts = dict(p.strip().split("=", 1) for p in signature_header.split(","))
+        t = parts["t"]
+        if abs(time.time() - int(t)) > TOLERANCE:
+            return False
+    except (KeyError, ValueError):
+        return False                               # missing or malformed header
     expected = hmac.new(SECRET, f"{t}.".encode() + raw_body, hashlib.sha256).hexdigest()
     return any(hmac.compare_digest(expected, parts[k]) for k in ("s0", "s1") if k in parts)
 
@@ -109,8 +112,11 @@ def handle(event: dict) -> None:
     if kind == "Completed":
         resume_agent(state, outcome="completed", signers=doc["signerDetails"])
     elif kind in ("Declined", "Expired", "SendFailed"):
-        resume_agent(state, outcome=kind.lower(), detail=doc.get("errorMessage") or doc.get("revokeMessage"))
+        reasons = [s["declineMessage"] for s in doc.get("signerDetails", []) if s.get("declineMessage")]
+        resume_agent(state, outcome=kind.lower(), detail=doc.get("errorMessage") or "; ".join(reasons) or None)
 ```
+
+For `Declined` the reason is each declining signer's `declineMessage`; `errorMessage` carries the reason for `SendFailed`.
 
 `resume_agent` is wherever your agent lives: a new run of the same agent with "Document {id} is {outcome}" in the prompt and the same tools, or a direct call to the next function if no reasoning is needed.
 
@@ -142,6 +148,12 @@ app.post("/boldsign/webhook", express.raw({ type: "*/*" }), (req, res) => {
   enqueue(JSON.parse(req.body.toString("utf8")));
   res.sendStatus(200);
 });
+
+function enqueue(event: unknown): void {
+  // Put the event on your queue. Keep this fast; the 200 must go out within 10 seconds.
+}
+
+app.listen(Number(process.env.PORT ?? 3000));
 ```
 
 `express.raw` matters: a JSON body parser would re-serialise the body and the signature would never match.
