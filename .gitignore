@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 .env
 scripts/.sandbox_run_state.json*
+node_modules/

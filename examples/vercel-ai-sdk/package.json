@@ -1,0 +1,19 @@
+{
+  "name": "boldsign-example-vercel-ai-sdk",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "mcp": "tsx mcp.ts",
+    "function-calling": "tsx function_calling.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/mcp": "0.0.x",
+    "@ai-sdk/openai": "2.x",
+    "@modelcontextprotocol/sdk": "1.x",
+    "ai": "5.x"
+  },
+  "devDependencies": {
+    "tsx": "4.x",
+    "typescript": "5.x"
+  }
+}

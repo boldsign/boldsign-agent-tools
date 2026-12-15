@@ -1,4 +1,32 @@
-# Current task: verify all 16 tools against the BoldSign API sandbox
+# Current task: verify the eight examples
+
+Done: the 16 tool definitions (see "Earlier task" below; merged as pull request #1).
+
+Goal: run every file under `examples/` against the sandbox, fix anything an SDK rejects, and record results. Each run sends one document to the user's own address and revokes it.
+
+## Before you start
+
+1. Network: the environment must allow `api.boldsign.com`, `mcp.boldsign.com`, `api.openai.com` and `api.anthropic.com`, with network secrets for each: BoldSign key as `X-API-KEY` on both BoldSign hosts, OpenAI key as `Authorization: Bearer` on api.openai.com, Anthropic key as `x-api-key` on api.anthropic.com. Check the BoldSign one with `list_users` through the executor as before. Check the model keys by running the smallest example first. If a secret is missing, stop and tell the user which host.
+2. Ask the user for `SIGNER_NAME` and `SIGNER_EMAIL` (their own address) and `BOLDSIGN_REGION`. Export them for the session.
+3. The SDK examples read `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` from the environment to construct their clients. In a cloud session where the secret is attached at the proxy, set each to any non-empty placeholder such as `proxy` so the SDK does not refuse to start; the proxy replaces the header. If a provider SDK rejects the placeholder format, note it and ask the user.
+4. Confirm the sandbox has a template named `Template_Test_NDA` with one role (`list_templates` through the executor).
+
+## The run
+
+Create a branch `verify/examples-run`. For each of the eight files, in this order: openai-agents-sdk function_calling, openai-agents-sdk mcp, langchain function_calling, langchain mcp, vercel-ai-sdk function_calling, vercel-ai-sdk mcp, claude-agent-sdk function_calling, claude-agent-sdk mcp:
+
+1. Install that folder's dependencies (`pip install -r requirements.txt` or `npm install` in the folder). Record the resolved versions (`pip freeze | grep -i` the package, or `npm ls --depth=0`).
+2. Ask the user for approval before running, since each run sends one document.
+3. Run it. Capture the final output and the tool calls made (most SDKs can print them; if not, read the document list afterwards).
+4. PASS means: the run finished without an exception, the output names a document ID, the document's signer matches `SIGNER_EMAIL` (verify with `get_document_properties` through the executor, do not trust the model's claim), and the document is revoked. Revoke it yourself through the executor if the agent did not.
+5. If an SDK API has changed since the file was written (import path, parameter name, class name), fix the file against that SDK's current documentation, pin the version that works, and note the change in the results.
+6. Never change `src/` or `dist/` for an examples problem. If a tool definition itself is wrong, stop and report.
+
+Write `examples/RESULTS.md`: a table with File, SDK version, Status, Tool calls made, Notes. Then update `HANDOVER.md` open items, commit on the branch, and open a pull request titled "Verification of the eight framework examples" with the table in the description. Tell the user which examples needed a change.
+
+---
+
+# Earlier task (done): verify all 16 tools against the BoldSign API sandbox
 
 Goal: prove that every tool definition in `dist/` produces a REST request the BoldSign API accepts, fix any that do not, and record the results.
 

@@ -82,6 +82,10 @@ Agents rarely need all 16. Filter by `category` or by the `readOnly` flag in `js
 - Do not poll `get_document_properties` in a loop. Register a webhook and resume the agent on `Completed`, `Declined` or `SendFailed`.
 - Production accounts are rate limited (2,000 requests an hour at the time of writing). Read-only list tools accept `pageSize` up to 100; ask for what you need.
 
+## Examples
+
+Eight runnable examples, the same scenario in the OpenAI Agents SDK, Claude Agent SDK and Anthropic SDK, LangChain and the Vercel AI SDK, each as a function-calling variant that imports `dist/` and an MCP variant. See `examples/README.md`.
+
 ## Verify in a Claude Code cloud session
 
 TASKS.md holds the full verification procedure and the cloud environment setup (allowed domain plus a network secret carrying the `X-API-KEY` header, so the key never enters the session). After the environment is set up, start a cloud session on this repository and paste:
