@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://developers.boldsign.com/boldsign-agent-tools/1.0.0/get_template_properties.json",
+  "title": "Get template properties",
+  "description": "Get one template's details: roles (with roleIndex), form fields and their IDs, settings and files. Call this before send_document_from_template to know which roles and fields to fill.",
+  "type": "object",
+  "properties": {
+    "templateId": {
+      "type": "string",
+      "description": "Template ID from list_templates."
+    }
+  },
+  "required": [
+    "templateId"
+  ],
+  "x-boldsign-category": "templates",
+  "x-boldsign-annotations": {
+    "readOnly": true,
+    "destructive": false,
+    "idempotent": true
+  },
+  "x-boldsign-rest": {
+    "method": "GET",
+    "path": "/v1/template/properties",
+    "query": [
+      "templateId"
+    ],
+    "body": "none",
+    "docs": "https://developers.boldsign.com/template/template-details"
+  }
+}

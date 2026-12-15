@@ -1,0 +1,325 @@
+{
+  "version": "1.0.0",
+  "source": "https://developers.boldsign.com/boldsign-mcp-server/tools/",
+  "base_urls": {
+    "US": "https://api.boldsign.com",
+    "EU": "https://api-eu.boldsign.com",
+    "CA": "https://api-ca.boldsign.com",
+    "AU": "https://api-au.boldsign.com"
+  },
+  "auth": {
+    "header": "X-API-KEY",
+    "docs": "https://developers.boldsign.com/authentication/api-key"
+  },
+  "tools": [
+    {
+      "name": "list_documents",
+      "title": "List documents",
+      "category": "documents",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "rest": {
+        "method": "GET",
+        "path": "/v1/document/list",
+        "query": "all",
+        "body": "none",
+        "docs": "https://developers.boldsign.com/documents/list-documents"
+      },
+      "schema": "json-schema/list_documents.json"
+    },
+    {
+      "name": "list_team_documents",
+      "title": "List team documents",
+      "category": "documents",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "rest": {
+        "method": "GET",
+        "path": "/v1/document/teamlist",
+        "query": "all",
+        "body": "none",
+        "docs": "https://developers.boldsign.com/documents/list-team-documents"
+      },
+      "schema": "json-schema/list_team_documents.json"
+    },
+    {
+      "name": "list_behalf_documents",
+      "title": "List behalf documents",
+      "category": "documents",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "rest": {
+        "method": "GET",
+        "path": "/v1/document/behalfList",
+        "query": "all",
+        "body": "none",
+        "docs": "https://developers.boldsign.com/documents/behalf-list-documents"
+      },
+      "schema": "json-schema/list_behalf_documents.json"
+    },
+    {
+      "name": "get_document_properties",
+      "title": "Get document properties",
+      "category": "documents",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "rest": {
+        "method": "GET",
+        "path": "/v1/document/properties",
+        "query": [
+          "documentId"
+        ],
+        "body": "none",
+        "docs": "https://developers.boldsign.com/documents/document-details-and-status"
+      },
+      "schema": "json-schema/get_document_properties.json"
+    },
+    {
+      "name": "send_document",
+      "title": "Send document",
+      "category": "documents",
+      "annotations": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": false
+      },
+      "rest": {
+        "method": "POST",
+        "path": "/v1/document/send",
+        "query": [],
+        "body": "json",
+        "content_type": "application/json",
+        "docs": "https://developers.boldsign.com/documents/send-document",
+        "notes": "The endpoint also accepts multipart/form-data with Files uploads. This definition uses FileUrls so the call stays pure JSON."
+      },
+      "schema": "json-schema/send_document.json"
+    },
+    {
+      "name": "send_document_from_template",
+      "title": "Send document from template",
+      "category": "templates",
+      "annotations": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": false
+      },
+      "rest": {
+        "method": "POST",
+        "path": "/v1/template/send",
+        "query": [
+          "templateId"
+        ],
+        "body": "json",
+        "content_type": "application/json",
+        "docs": "https://developers.boldsign.com/documents/send-document-from-template",
+        "body_shape_notes": "In the REST body each role object nests the signer under signerDetails: {roleIndex, signerDetails: {signerName, signerEmail, signerOrder}, ...}. The flat signerName/signerEmail here are lifted for the model's benefit; the executor folds them back. See executor.py."
+      },
+      "schema": "json-schema/send_document_from_template.json"
+    },
+    {
+      "name": "send_reminder_for_document_sign",
+      "title": "Send reminder",
+      "category": "documents",
+      "annotations": {
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false
+      },
+      "rest": {
+        "method": "POST",
+        "path": "/v1/document/remind",
+        "query": [
+          "documentId",
+          "receiverEmails"
+        ],
+        "body": "json",
+        "docs": "https://developers.boldsign.com/documents/send-reminder"
+      },
+      "schema": "json-schema/send_reminder_for_document_sign.json"
+    },
+    {
+      "name": "revoke_document",
+      "title": "Revoke document",
+      "category": "documents",
+      "annotations": {
+        "readOnly": false,
+        "destructive": true,
+        "idempotent": true
+      },
+      "rest": {
+        "method": "POST",
+        "path": "/v1/document/revoke",
+        "query": [
+          "documentId"
+        ],
+        "body": "json",
+        "docs": "https://developers.boldsign.com/documents/revoke-document"
+      },
+      "schema": "json-schema/revoke_document.json"
+    },
+    {
+      "name": "list_templates",
+      "title": "List templates",
+      "category": "templates",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "rest": {
+        "method": "GET",
+        "path": "/v1/template/list",
+        "query": "all",
+        "body": "none",
+        "docs": "https://developers.boldsign.com/template/list-templates"
+      },
+      "schema": "json-schema/list_templates.json"
+    },
+    {
+      "name": "get_template_properties",
+      "title": "Get template properties",
+      "category": "templates",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "rest": {
+        "method": "GET",
+        "path": "/v1/template/properties",
+        "query": [
+          "templateId"
+        ],
+        "body": "none",
+        "docs": "https://developers.boldsign.com/template/template-details"
+      },
+      "schema": "json-schema/get_template_properties.json"
+    },
+    {
+      "name": "list_contacts",
+      "title": "List contacts",
+      "category": "contacts",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "rest": {
+        "method": "GET",
+        "path": "/v1/contacts/list",
+        "query": "all",
+        "body": "none",
+        "docs": "https://developers.boldsign.com/contacts/list-contacts"
+      },
+      "schema": "json-schema/list_contacts.json"
+    },
+    {
+      "name": "get_contact",
+      "title": "Get contact",
+      "category": "contacts",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "rest": {
+        "method": "GET",
+        "path": "/v1/contacts/get",
+        "query": [
+          "id"
+        ],
+        "body": "none",
+        "docs": "https://developers.boldsign.com/contacts/get-contact-details"
+      },
+      "schema": "json-schema/get_contact.json"
+    },
+    {
+      "name": "list_users",
+      "title": "List users",
+      "category": "users",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "rest": {
+        "method": "GET",
+        "path": "/v1/users/list",
+        "query": "all",
+        "body": "none",
+        "docs": "https://developers.boldsign.com/users/list-users"
+      },
+      "schema": "json-schema/list_users.json"
+    },
+    {
+      "name": "get_user",
+      "title": "Get user",
+      "category": "users",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "rest": {
+        "method": "GET",
+        "path": "/v1/users/get",
+        "query": [
+          "userId"
+        ],
+        "body": "none",
+        "docs": "https://developers.boldsign.com/users/get-user-details"
+      },
+      "schema": "json-schema/get_user.json"
+    },
+    {
+      "name": "list_teams",
+      "title": "List teams",
+      "category": "teams",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "rest": {
+        "method": "GET",
+        "path": "/v1/teams/list",
+        "query": "all",
+        "body": "none",
+        "docs": "https://developers.boldsign.com/teams/list-teams"
+      },
+      "schema": "json-schema/list_teams.json"
+    },
+    {
+      "name": "get_team",
+      "title": "Get team",
+      "category": "teams",
+      "annotations": {
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true
+      },
+      "rest": {
+        "method": "GET",
+        "path": "/v1/teams/get",
+        "query": [
+          "teamId"
+        ],
+        "body": "none",
+        "docs": "https://developers.boldsign.com/teams/get-team-details"
+      },
+      "schema": "json-schema/get_team.json"
+    }
+  ]
+}

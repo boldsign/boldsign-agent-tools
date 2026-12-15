@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://developers.boldsign.com/boldsign-agent-tools/1.0.0/revoke_document.json",
+  "title": "Revoke document",
+  "description": "Cancel an in-progress document. Signers can no longer open or sign it. Only the sender can revoke, and only while the document is in progress. This cannot be undone.",
+  "type": "object",
+  "properties": {
+    "documentId": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string",
+      "description": "Reason for revoking. Shown to recipients."
+    },
+    "onBehalfOf": {
+      "type": "string",
+      "format": "email",
+      "description": "Sender identity email to send on behalf of. Leave out to send as the API key owner."
+    }
+  },
+  "required": [
+    "documentId",
+    "message"
+  ],
+  "x-boldsign-category": "documents",
+  "x-boldsign-annotations": {
+    "readOnly": false,
+    "destructive": true,
+    "idempotent": true
+  },
+  "x-boldsign-rest": {
+    "method": "POST",
+    "path": "/v1/document/revoke",
+    "query": [
+      "documentId"
+    ],
+    "body": "json",
+    "docs": "https://developers.boldsign.com/documents/revoke-document"
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://developers.boldsign.com/boldsign-agent-tools/1.0.0/list_documents.json",
+  "title": "List documents",
+  "description": "List documents in the caller's My Documents section, with status, sender, recipients, labels and dates. Supports filtering by status, sender, recipient, labels, date range and free text, and pagination.",
+  "type": "object",
+  "properties": {
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "description": "Page number to return. Starts at 1."
+    },
+    "pageSize": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 20,
+      "description": "Number of items per page, 1 to 100."
+    },
+    "transmitType": {
+      "type": "string",
+      "enum": [
+        "Sent",
+        "Received",
+        "Both"
+      ],
+      "default": "Both",
+      "description": "Documents the caller sent, received, or both."
+    },
+    "sentBy": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "email"
+      },
+      "description": "Only documents sent by these email addresses."
+    },
+    "recipients": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "email"
+      },
+      "description": "Only documents with these signer email addresses."
+    },
+    "searchKey": {
+      "type": "string",
+      "description": "Free-text filter matched against document title, document ID, sender name or recipient name."
+    },
+    "status": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "None",
+          "WaitingForMe",
+          "WaitingForOthers",
+          "NeedAttention",
+          "Completed",
+          "Declined",
+          "Revoked",
+          "Expired",
+          "Scheduled",
+          "Draft"
+        ]
+      },
+      "description": "Only return documents in these statuses. Omit for all."
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Only return documents carrying these labels (tags)."
+    },
+    "startDate": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Start of the sent-date range, ISO 8601."
+    },
+    "endDate": {
+      "type": "string",
+      "format": "date-time",
+      "description": "End of the sent-date range, ISO 8601."
+    },
+    "dateFilterType": {
+      "type": "string",
+      "enum": [
+        "SentBetween",
+        "Expiring"
+      ],
+      "description": "What startDate and endDate filter on: when the document was sent, or when it expires."
+    },
+    "brandIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Only return documents linked to these brand IDs."
+    },
+    "nextCursor": {
+      "type": "number",
+      "description": "Cursor for paging past 10,000 records. Set to the cursor value of the last document retrieved."
+    }
+  },
+  "required": [
+    "pageSize"
+  ],
+  "x-boldsign-category": "documents",
+  "x-boldsign-annotations": {
+    "readOnly": true,
+    "destructive": false,
+    "idempotent": true
+  },
+  "x-boldsign-rest": {
+    "method": "GET",
+    "path": "/v1/document/list",
+    "query": "all",
+    "body": "none",
+    "docs": "https://developers.boldsign.com/documents/list-documents"
+  }
+}

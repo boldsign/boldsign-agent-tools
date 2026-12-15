@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://developers.boldsign.com/boldsign-agent-tools/1.0.0/list_teams.json",
+  "title": "List teams",
+  "description": "List teams in the caller's BoldSign organization, with their members.",
+  "type": "object",
+  "properties": {
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "description": "Page number to return. Starts at 1."
+    },
+    "pageSize": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 20,
+      "description": "Number of items per page, 1 to 100."
+    },
+    "searchKey": {
+      "type": "string",
+      "description": "Free-text filter on team name."
+    }
+  },
+  "required": [
+    "pageSize"
+  ],
+  "x-boldsign-category": "teams",
+  "x-boldsign-annotations": {
+    "readOnly": true,
+    "destructive": false,
+    "idempotent": true
+  },
+  "x-boldsign-rest": {
+    "method": "GET",
+    "path": "/v1/teams/list",
+    "query": "all",
+    "body": "none",
+    "docs": "https://developers.boldsign.com/teams/list-teams"
+  }
+}

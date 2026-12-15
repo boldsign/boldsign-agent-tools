@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://developers.boldsign.com/boldsign-agent-tools/1.0.0/get_contact.json",
+  "title": "Get contact",
+  "description": "Get one saved contact's details by contact ID.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Contact ID from list_contacts."
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "x-boldsign-category": "contacts",
+  "x-boldsign-annotations": {
+    "readOnly": true,
+    "destructive": false,
+    "idempotent": true
+  },
+  "x-boldsign-rest": {
+    "method": "GET",
+    "path": "/v1/contacts/get",
+    "query": [
+      "id"
+    ],
+    "body": "none",
+    "docs": "https://developers.boldsign.com/contacts/get-contact-details"
+  }
+}

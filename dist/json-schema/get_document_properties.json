@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://developers.boldsign.com/boldsign-agent-tools/1.0.0/get_document_properties.json",
+  "title": "Get document properties",
+  "description": "Get full details of one document: status, sender, signers and their individual status, form fields, metadata, expiry and history. Use this to check whether a document has been signed.",
+  "type": "object",
+  "properties": {
+    "documentId": {
+      "type": "string",
+      "description": "Document ID, as returned by send_document, send_document_from_template or list_documents."
+    }
+  },
+  "required": [
+    "documentId"
+  ],
+  "x-boldsign-category": "documents",
+  "x-boldsign-annotations": {
+    "readOnly": true,
+    "destructive": false,
+    "idempotent": true
+  },
+  "x-boldsign-rest": {
+    "method": "GET",
+    "path": "/v1/document/properties",
+    "query": [
+      "documentId"
+    ],
+    "body": "none",
+    "docs": "https://developers.boldsign.com/documents/document-details-and-status"
+  }
+}

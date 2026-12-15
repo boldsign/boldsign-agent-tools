@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://developers.boldsign.com/boldsign-agent-tools/1.0.0/send_document.json",
+  "title": "Send document",
+  "description": "Upload one or more files by URL and send them for signature to named signers, with optional form fields, signing order, authentication, reminders and expiry. Returns a documentId. Sending is asynchronous: confirm with get_document_properties or the Sent / SendFailed webhook events. Prefer send_document_from_template when a template exists. Note: the hosted MCP server exposes this as an interactive tool (start_sending_a_document); this definition is the non-interactive REST equivalent.",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Document title shown in BoldSign and in the signature request email."
+    },
+    "fileUrls": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 25,
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "description": "Publicly reachable URLs of the files to sign. PDF preferred; PNG, JPG, DOCX, XLSX and PPTX accepted. Up to 25 files, 1000 pages and 25 MB per document."
+    },
+    "signers": {
+      "type": "array",
+      "minItems": 1,
+      "description": "People who must sign or review. Each signer needs form fields unless useTextTags or autoDetectFields is set.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "emailAddress": {
+            "type": "string",
+            "format": "email"
+          },
+          "signerOrder": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Position in the signing order. Used only when enableSigningOrder is true."
+          },
+          "signerType": {
+            "type": "string",
+            "enum": [
+              "Signer",
+              "Reviewer"
+            ],
+            "default": "Signer"
+          },
+          "privateMessage": {
+            "type": "string",
+            "description": "Message shown only to this signer."
+          },
+          "authenticationType": {
+            "type": "string",
+            "enum": [
+              "None",
+              "EmailOTP",
+              "AccessCode",
+              "SMSOTP"
+            ],
+            "default": "None",
+            "description": "Extra verification the signer must pass before opening the document."
+          },
+          "authenticationCode": {
+            "type": "string",
+            "description": "Access code the signer must enter. Required when authenticationType is AccessCode. Share it with the signer privately."
+          },
+          "phoneNumber": {
+            "type": "object",
+            "description": "Signer phone number. Required when authenticationType is SMSOTP or deliveryMode is SMS.",
+            "properties": {
+              "countryCode": {
+                "type": "string",
+                "description": "Country dialling code, for example +1 or +91."
+              },
+              "number": {
+                "type": "string",
+                "description": "Phone number without the country code."
+              }
+            },
+            "required": [
+              "countryCode",
+              "number"
+            ]
+          },
+          "deliveryMode": {
+            "type": "string",
+            "enum": [
+              "Email",
+              "SMS"
+            ],
+            "default": "Email"
+          },
+          "formFields": {
+            "type": "array",
+            "description": "Fields placed on the document for this signer. Omit when useTextTags or autoDetectFields is true.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Your own identifier for the field, unique within the document."
+                },
+                "fieldType": {
+                  "type": "string",
+                  "enum": [
+                    "Signature",
+                    "Initial",
+                    "CheckBox",
+                    "TextBox",
+                    "Label",
+                    "DateSigned",
+                    "RadioButton",
+                    "Image",
+                    "Attachment",
+                    "EditableDate",
+                    "Hyperlink",
+                    "Dropdown",
+                    "Title",
+                    "Company"
+                  ]
+                },
+                "pageNumber": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "bounds": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "width": {
+                      "type": "number"
+                    },
+                    "height": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y",
+                    "width",
+                    "height"
+                  ],
+                  "description": "Position and size in points from the page's top-left corner."
+                },
+                "isRequired": {
+                  "type": "boolean",
+                  "default": true
+                },
+                "value": {
+                  "type": "string",
+                  "description": "Pre-filled value for text, date or label fields."
+                },
+                "placeholder": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "fieldType",
+                "pageNumber",
+                "bounds"
+              ]
+            }
+          }
+        },
+        "required": [
+          "name",
+          "emailAddress"
+        ]
+      }
+    },
+    "message": {
+      "type": "string",
+      "description": "Message shown to every recipient. Put signing instructions here."
+    },
+    "cc": {
+      "type": "array",
+      "description": "Carbon-copy recipients. They receive a copy of the completed document but do not sign.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "emailAddress": {
+            "type": "string",
+            "format": "email"
+          }
+        },
+        "required": [
+          "emailAddress"
+        ]
+      }
+    },
+    "useTextTags": {
+      "type": "boolean",
+      "default": false,
+      "description": "Place fields from text tags such as {{signature:signer1}} embedded in the file instead of formFields."
+    },
+    "autoDetectFields": {
+      "type": "boolean",
+      "default": false,
+      "description": "Let BoldSign detect fillable fields in the file instead of formFields."
+    },
+    "enableEmbeddedSigning": {
+      "type": "boolean",
+      "default": false,
+      "description": "Sign inside your own app via an embedded link instead of email. Usually paired with disableEmails."
+    },
+    "brandId": {
+      "type": "string",
+      "description": "Brand ID to apply to the document's emails and signing page."
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Labels (tags) to attach to the document for filtering later."
+    },
+    "expiryDays": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 60,
+      "description": "Days until the document expires. Default 60."
+    },
+    "enableSigningOrder": {
+      "type": "boolean",
+      "default": false,
+      "description": "When true, signers sign one after another in signerOrder. When false, in parallel."
+    },
+    "enableReassign": {
+      "type": "boolean",
+      "default": true,
+      "description": "Allow a signer to reassign the request to someone else."
+    },
+    "enablePrintAndSign": {
+      "type": "boolean",
+      "default": false,
+      "description": "Allow the signer to print, sign on paper and upload."
+    },
+    "disableEmails": {
+      "type": "boolean",
+      "default": false,
+      "description": "Suppress all document emails. Use with embedded signing."
+    },
+    "disableSMS": {
+      "type": "boolean",
+      "default": false,
+      "description": "Suppress all document SMS."
+    },
+    "disableExpiryAlert": {
+      "type": "boolean",
+      "default": false,
+      "description": "Suppress the alert sent one day before expiry."
+    },
+    "hideDocumentId": {
+      "type": "boolean",
+      "default": false,
+      "description": "Hide the document ID on the signed pages."
+    },
+    "reminderSettings": {
+      "type": "object",
+      "description": "Automatic reminder settings for pending signers.",
+      "properties": {
+        "enableAutoReminder": {
+          "type": "boolean",
+          "default": false
+        },
+        "reminderDays": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Days between reminders."
+        },
+        "reminderCount": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum number of reminders to send."
+        }
+      }
+    },
+    "scheduledSendTime": {
+      "type": "integer",
+      "description": "Unix timestamp (seconds) to send the document later. Must be at least 30 minutes ahead and before expiry."
+    },
+    "onBehalfOf": {
+      "type": "string",
+      "format": "email",
+      "description": "Sender identity email to send on behalf of. Leave out to send as the API key owner."
+    }
+  },
+  "required": [
+    "title",
+    "fileUrls",
+    "signers"
+  ],
+  "x-boldsign-category": "documents",
+  "x-boldsign-annotations": {
+    "readOnly": false,
+    "destructive": true,
+    "idempotent": false
+  },
+  "x-boldsign-rest": {
+    "method": "POST",
+    "path": "/v1/document/send",
+    "query": [],
+    "body": "json",
+    "content_type": "application/json",
+    "docs": "https://developers.boldsign.com/documents/send-document",
+    "notes": "The endpoint also accepts multipart/form-data with Files uploads. This definition uses FileUrls so the call stays pure JSON."
+  }
+}

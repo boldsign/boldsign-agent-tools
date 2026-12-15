@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://developers.boldsign.com/boldsign-agent-tools/1.0.0/list_team_documents.json",
+  "title": "List team documents",
+  "description": "List documents in the Team Documents section. Team admins see their team's documents; account admins see all teams. Returns 401 for other users.",
+  "type": "object",
+  "properties": {
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "description": "Page number to return. Starts at 1."
+    },
+    "pageSize": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 20,
+      "description": "Number of items per page, 1 to 100."
+    },
+    "transmitType": {
+      "type": "string",
+      "enum": [
+        "Sent",
+        "Received",
+        "Both"
+      ],
+      "default": "Both"
+    },
+    "userId": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Only documents belonging to these team member user IDs."
+    },
+    "teamId": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Only documents belonging to these team IDs."
+    },
+    "searchKey": {
+      "type": "string",
+      "description": "Free-text filter matched against document title, document ID, sender name or recipient name."
+    },
+    "status": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "None",
+          "WaitingForMe",
+          "WaitingForOthers",
+          "NeedAttention",
+          "Completed",
+          "Declined",
+          "Revoked",
+          "Expired",
+          "Scheduled",
+          "Draft"
+        ]
+      },
+      "description": "Only return documents in these statuses. Omit for all."
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Only return documents carrying these labels (tags)."
+    },
+    "startDate": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Start of the sent-date range, ISO 8601."
+    },
+    "endDate": {
+      "type": "string",
+      "format": "date-time",
+      "description": "End of the sent-date range, ISO 8601."
+    },
+    "dateFilterType": {
+      "type": "string",
+      "enum": [
+        "SentBetween",
+        "Expiring"
+      ],
+      "description": "What startDate and endDate filter on: when the document was sent, or when it expires."
+    },
+    "brandIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Only return documents linked to these brand IDs."
+    },
+    "nextCursor": {
+      "type": "number",
+      "description": "Cursor for paging past 10,000 records. Set to the cursor value of the last document retrieved."
+    }
+  },
+  "required": [
+    "pageSize"
+  ],
+  "x-boldsign-category": "documents",
+  "x-boldsign-annotations": {
+    "readOnly": true,
+    "destructive": false,
+    "idempotent": true
+  },
+  "x-boldsign-rest": {
+    "method": "GET",
+    "path": "/v1/document/teamlist",
+    "query": "all",
+    "body": "none",
+    "docs": "https://developers.boldsign.com/documents/list-team-documents"
+  }
+}

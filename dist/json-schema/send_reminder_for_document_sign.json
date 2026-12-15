@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://developers.boldsign.com/boldsign-agent-tools/1.0.0/send_reminder_for_document_sign.json",
+  "title": "Send reminder",
+  "description": "Email a reminder to signers who have not signed yet. With no receiverEmails, every pending signer is reminded. Returns no content on success.",
+  "type": "object",
+  "properties": {
+    "documentId": {
+      "type": "string"
+    },
+    "receiverEmails": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "email"
+      },
+      "description": "Signers to remind. Omit to remind all pending signers."
+    },
+    "message": {
+      "type": "string",
+      "description": "Custom reminder text. Omit for the default message."
+    },
+    "onBehalfOf": {
+      "type": "string",
+      "format": "email",
+      "description": "Sender identity email to send on behalf of. Leave out to send as the API key owner."
+    }
+  },
+  "required": [
+    "documentId"
+  ],
+  "x-boldsign-category": "documents",
+  "x-boldsign-annotations": {
+    "readOnly": false,
+    "destructive": false,
+    "idempotent": false
+  },
+  "x-boldsign-rest": {
+    "method": "POST",
+    "path": "/v1/document/remind",
+    "query": [
+      "documentId",
+      "receiverEmails"
+    ],
+    "body": "json",
+    "docs": "https://developers.boldsign.com/documents/send-reminder"
+  }
+}
