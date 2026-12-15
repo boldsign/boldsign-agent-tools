@@ -10,6 +10,10 @@ the build_request() logic into your own HTTP client.
     result = ex.call("list_templates", {"pageSize": 5})
 
 Set region to the data region of the BoldSign account (US, EU, CA, AU).
+
+api_key may be None. Use that when the key is attached outside the process,
+for example by a Claude Code cloud environment network secret that injects the
+X-API-KEY header at the proxy; the executor then sends no key header itself.
 """
 import json
 import os
@@ -45,7 +49,7 @@ BODY_TRANSFORMS = {
 
 
 class BoldSignExecutor:
-    def __init__(self, api_key, region="US", index_path=INDEX_PATH, timeout=30):
+    def __init__(self, api_key=None, region="US", index_path=INDEX_PATH, timeout=30):
         with open(index_path, encoding="utf-8") as fh:
             index = json.load(fh)
         self.base_url = index["base_urls"][region]
@@ -78,7 +82,9 @@ class BoldSignExecutor:
             url += "?" + urllib.parse.urlencode(query)
 
         body = None
-        headers = {"X-API-KEY": self.api_key, "accept": "application/json"}
+        headers = {"accept": "application/json"}
+        if self.api_key:
+            headers["X-API-KEY"] = self.api_key
         if rest["body"] == "json":
             body = json.dumps(args).encode("utf-8")
             headers["Content-Type"] = "application/json"

@@ -2,20 +2,26 @@
 
 Goal: prove that every tool definition in `dist/` produces a REST request the BoldSign API accepts, fix any that do not, and record the results.
 
+## Where this runs
+
+This task is meant for a Claude Code cloud session. The user sets up the cloud environment before starting the session (see "Cloud environment setup" at the end of this file). In that setup the API key is a network secret: Anthropic's proxy adds the `X-API-KEY` header to requests for api.boldsign.com after they leave the VM, so the key is never inside the session. Construct the executor with `api_key=None`.
+
+If instead `BOLDSIGN_API_KEY` is set in the environment (a local run), pass it to the executor. Never print its value either way.
+
 ## Before you start
 
 Check, in this order, and stop with a clear message if any is missing:
 
 1. `python3 --version` is 3.10 or later and `python3 -c "import jsonschema"` succeeds (`pip install jsonschema` if not).
-2. `BOLDSIGN_API_KEY` is set in the environment. Never print its value. If unset, ask the user to set it and wait.
-3. Ask the user two things and keep the answers for the run: the region of their sandbox account (US, EU, CA or AU) and the email address to use as the test signer (their own). Also ask for a publicly reachable PDF URL for the `send_document` step; any small public PDF is fine.
-4. `python3 src/validate.py` prints `OK` and `python3 src/executor.py` prints four request lines.
+2. Ask the user two things and keep the answers for the run: the region of their sandbox account (US, EU, CA or AU) and the email address to use as the test signer (their own). Also ask for a publicly reachable PDF URL for the `send_document` step; any small public PDF is fine.
+3. `python3 src/validate.py` prints `OK` and `python3 src/executor.py` prints four request lines.
+4. Connectivity and credentials: run `list_users` with `{"pageSize": 1}` through the executor. A 200 means the domain is allowed and the key is being attached. A connection error or 403 from the proxy means the domain is not in the environment's allowed list; a 401 from BoldSign means the secret is missing or on the wrong host. In either case stop and tell the user which one, with the fix from the setup section below.
 
 ## The run
 
 Create a branch `verify/sandbox-run`. Write a script `scripts/sandbox_run.py` that:
 
-- Imports `BoldSignExecutor` from `src/executor.py` with the key from the environment and the region from step 3.
+- Imports `BoldSignExecutor` from `src/executor.py` with `api_key=None` (cloud, network secret) or the key from the environment (local), and the region from the pre-start questions.
 - Runs the tools in the order below, using IDs discovered from earlier calls (template ID from `list_templates`, user ID from `list_users`, and so on).
 - Prints, per tool: the tool name, the HTTP status, and on failure the request method and URL plus the response body. Strip the `X-API-KEY` header before printing anything.
 - Writes the same results to `scripts/sandbox_run_results.md` as a table with columns Tool, Status, Result, Notes.
@@ -55,3 +61,13 @@ Order and inputs:
 2. Update `HANDOVER.md`: mark open item 1 (sandbox run) as done with the date and region, and record any mapping changes.
 3. Commit `src/`, `dist/`, `scripts/` and `HANDOVER.md` on the branch and open a pull request titled "Sandbox verification of the 16 tool definitions" with the results table in the description.
 4. Tell the user which tools needed a change and which did not, in one short list.
+
+## Cloud environment setup (done by the user before the session starts)
+
+At claude.ai/code, open or create a cloud environment for this repository and set:
+
+1. Network access: Limited, with `api.boldsign.com` in Allowed domains (use `api-eu.boldsign.com`, `api-ca.boldsign.com` or `api-au.boldsign.com` instead if the sandbox account is in that region). Keep package managers allowed so `pip install jsonschema` works.
+2. Network secrets: Add secret. Host `api.boldsign.com` (or the regional host). Secret type Token (or Bearer in the longer form, with the prefix cleared). Header name `X-API-KEY`. Value: the sandbox API key.
+3. Environment variables: none needed. Do not put the key here; anyone who uses the environment can read variables.
+
+Start the session on this repository in that environment and paste the prompt from the README section "Verify in a Claude Code cloud session".

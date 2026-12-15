@@ -82,6 +82,12 @@ Agents rarely need all 16. Filter by `category` or by the `readOnly` flag in `js
 - Do not poll `get_document_properties` in a loop. Register a webhook and resume the agent on `Completed`, `Declined` or `SendFailed`.
 - Production accounts are rate limited (2,000 requests an hour at the time of writing). Read-only list tools accept `pageSize` up to 100; ask for what you need.
 
+## Verify in a Claude Code cloud session
+
+TASKS.md holds the full verification procedure and the cloud environment setup (allowed domain plus a network secret carrying the `X-API-KEY` header, so the key never enters the session). After the environment is set up, start a cloud session on this repository and paste:
+
+> Read CLAUDE.md and TASKS.md, then carry out the task in TASKS.md. The API key is attached by the environment's network secret, so construct the executor with api_key=None. My sandbox region is US, the test signer email is my own address, and use this PDF URL for the send_document step: PASTE A PUBLIC PDF URL. Ask me before any step that sends a document.
+
 ## Regenerate and validate
 
 ```
