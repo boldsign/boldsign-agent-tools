@@ -1,0 +1,17 @@
+{
+  "name": "boldsign-example-claude",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "mcp": "tsx mcp.ts",
+    "function-calling": "tsx function_calling.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.1.x",
+    "@anthropic-ai/sdk": "0.70.x"
+  },
+  "devDependencies": {
+    "tsx": "4.x",
+    "typescript": "5.x"
+  }
+}
