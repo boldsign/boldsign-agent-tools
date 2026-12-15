@@ -52,3 +52,11 @@ Every step of the sandbox verification, in order, with its result. Times in IST.
 - 15 Dec 2026 18:35:49 IST: `revoke_document` 204 PASS, request `POST https://api.boldsign.com/v1/document/revoke?documentId=4aac43d0-e2bf-45e4-9686-3df1123977ac`
 - Re-run of steps 12-15 passed (201/200/204/204); signer matches the requested address. Document revoked.
 - Updated HANDOVER.md (open item 1: 15 of 16 done; signerDetails decision reversed) and wrote scripts/sandbox_run_report.md.
+- User approved step 16 with PDF URL https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf, signer: the user's own address, revoke right after sending.
+- 15 Dec 2026 19:33:40 IST: phase `upload` started, region US, api_key=None (network secret)
+- 15 Dec 2026 19:33:41 IST: `send_document` 201 PASS, request `POST https://api.boldsign.com/v1/document/send`
+- 15 Dec 2026 19:33:41 IST: `revoke_document` (cleanup of send_document) 403
+- Step 16 detail: `send_document` 201, document 1b405d3f-52cd-4953-93a8-4cb2b422acea, signer matches the requested address (checked with `get_document_properties`, status InProgress). The cleanup `revoke_document` sent straight after returned 403 `{"error": "Forbidden"}`; a retry a few seconds later returned 204 and the document is Revoked. No mapping change: the revoke request was correct, the document was still processing.
+- Changed the script's step 16 cleanup to retry the revoke on 403 (up to 5 attempts with backoff).
+- All 16 tools verified. Both test documents from steps 12 and 16 are revoked.
+- Updated scripts/sandbox_run_results.md, scripts/sandbox_run_report.md and HANDOVER.md to show all 16 done.

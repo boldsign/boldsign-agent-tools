@@ -33,6 +33,7 @@ import datetime
 import json
 import os
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -279,7 +280,14 @@ class Runner:
         self.state["upload_doc_id"] = did
         if did:
             method, url, _h, _b = self.ex.build_request("revoke_document", {"documentId": did, "message": "Test revoke"})
-            r = self.ex.call("revoke_document", {"documentId": did, "message": "Test revoke"})
+            # Right after an upload send, BoldSign can answer 403 to a revoke while
+            # the document is still being processed. Retry a few times.
+            for attempt in range(1, 6):
+                r = self.ex.call("revoke_document", {"documentId": did, "message": "Test revoke"})
+                if r["status"] != 403:
+                    break
+                log(f"`revoke_document` (cleanup) attempt {attempt}: 403, retrying")
+                time.sleep(3 * attempt)
             note = f"documentId returned; cleanup revoke_document {r['status']}"
             if r["status"] not in (200, 204):
                 print(f"  cleanup revoke failed: {method} {url} {json.dumps(r.get('error'))[:1000]}")

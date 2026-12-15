@@ -19,4 +19,4 @@ Region: US. Executor built with the API key attached by the environment's networ
 | 13 | `get_document_properties` | 200 | PASS | status InProgress, 1 signer(s), signer matches the requested address |
 | 14 | `send_reminder_for_document_sign` | 204 | PASS | reminder sent to the signer |
 | 15 | `revoke_document` | 204 | PASS | document revoked, sandbox clean |
-| 16 | `send_document` | - | PENDING | waiting for a public PDF URL from the user and approval to send |
+| 16 | `send_document` | 201 | PASS | documentId returned, signer matches the requested address. Cleanup revoke returned 403 when sent at once (document still processing), 204 on retry; document revoked |
