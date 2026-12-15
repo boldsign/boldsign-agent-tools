@@ -1,4 +1,32 @@
-# Current task: verify all 16 tools against the BoldSign API sandbox
+# Current task: test the webhook handlers locally
+
+Status of the work so far: the 16 tool definitions are verified (pull request #1, merged). The eight framework examples are written but blocked on an OpenAI key (draft pull request #2 on branch `examples/v1`, with its own task in that branch's TASKS.md). The two docs pages are merged unverified (pull request #3).
+
+Goal: prove that the Python and Node webhook handlers in `docs/webhooks-for-agents.md` verify signatures the way BoldSign signs, and that the worker logic reads the documented payload fields. No API key, no network beyond fetching two docs pages, and no document sends are needed; everything runs locally with a made-up secret.
+
+## Steps
+
+1. Create a branch `test/webhook-handlers`.
+2. Extract the Python handler and worker from the docs page into `tests/webhook/handler.py` (FastAPI) and `tests/webhook/worker.py`, and the Node handler into `tests/webhook/handler.ts` (Express). Keep the code identical to the page; if you must change it to run, change the page too in the same commit.
+3. Write `tests/webhook/sign.py`: given a secret, a timestamp and a body, return the `X-BoldSign-Signature` header value `t=<ts>, s0=<hex HMAC-SHA256 over ts + "." + body>`. This is the documented scheme at https://developers.boldsign.com/webhooks/verify-webhook-events.
+4. Fetch three sample payloads from https://developers.boldsign.com/webhooks/sample-event-data.md (Sent, Completed, Declined) and save them under `tests/webhook/samples/`. Do not retype them; copy the JSON exactly, because the signature is over the raw bytes.
+5. Write `tests/webhook/test_handlers.py` (pytest) that starts each handler on a local port with `BOLDSIGN_WEBHOOK_SECRET=testsecret` and checks, for both handlers:
+   - a correctly signed Completed sample returns 200
+   - the same body with one byte changed returns 403
+   - a signature made with a different secret returns 403
+   - a timestamp 301 seconds old returns 403, 299 seconds old returns 200
+   - a header carrying `s1` with the valid signature and `s0` with a wrong one returns 200 (secret rotation)
+   - a request with header `X-BoldSign-Event: Verification` and no signature returns 200
+   - a body re-serialised with different whitespace does not verify (this documents why raw-body reading matters)
+6. Test the worker: feed it the three samples and assert it calls `resume_agent` with the right outcome for Completed and Declined, ignores a duplicate `event.id`, and ignores an event whose `environment` differs from `BOLDSIGN_ENV`.
+7. Add `tests/webhook/requirements.txt` (fastapi, uvicorn, pytest, httpx) and `tests/webhook/package.json` (express, tsx). Record the versions that ran.
+8. Commit, open a pull request titled "Local tests for the webhook handlers", and put the test results in its description. If a test fails because the page's code is wrong, fix the page and say so in the description.
+
+What this does not cover: a real delivery from BoldSign to a public endpoint. That is done separately by an engineer with a reachable URL, using the "test webhooks" feature in the BoldSign app, and recorded on ticket 310031.
+
+---
+
+# Earlier task (done): verify all 16 tools against the BoldSign API sandbox
 
 Goal: prove that every tool definition in `dist/` produces a REST request the BoldSign API accepts, fix any that do not, and record the results.
 
