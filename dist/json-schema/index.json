@@ -124,7 +124,7 @@
         "body": "json",
         "content_type": "application/json",
         "docs": "https://developers.boldsign.com/documents/send-document-from-template",
-        "body_shape_notes": "In the REST body each role object nests the signer under signerDetails: {roleIndex, signerDetails: {signerName, signerEmail, signerOrder}, ...}. The flat signerName/signerEmail here are lifted for the model's benefit; the executor folds them back. See executor.py."
+        "body_shape_notes": "Each role object is sent as-is: signerName, signerEmail and signerOrder sit flat on the role next to roleIndex, as in the API reference. Verified against the sandbox on 15 Dec 2026: a nested signerDetails object is ignored and the template's default signer is used instead."
       },
       "schema": "json-schema/send_document_from_template.json"
     },

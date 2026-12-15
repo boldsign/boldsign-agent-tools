@@ -35,3 +35,20 @@ Every step of the sandbox verification, in order, with its result. Times in IST.
 - 15 Dec 2026 18:31:06 IST: `list_templates` 200 PASS, request `GET https://api.boldsign.com/v1/template/list?pageSize=5`
 - 15 Dec 2026 18:31:06 IST: phase `only` get_template_properties started, region US, api_key=None (network secret)
 - 15 Dec 2026 18:31:07 IST: `get_template_properties` 200 PASS, request `GET https://api.boldsign.com/v1/template/properties?templateId=558ce36f-2a24-4c26-b84f-6536c5f81193`
+- User approved steps 12-15: signer "Meikanda Nayanar I", the user's own address.
+- 15 Dec 2026 18:34:44 IST: phase `template` started, region US, api_key=None (network secret)
+- 15 Dec 2026 18:34:46 IST: `send_document_from_template` 201 PASS, request `POST https://api.boldsign.com/v1/template/send?templateId=558ce36f-2a24-4c26-b84f-6536c5f81193`
+- 15 Dec 2026 18:34:47 IST: `get_document_properties` 200 PASS, request `GET https://api.boldsign.com/v1/document/properties?documentId=d51c2de0-e3bf-45ba-b760-b0aa9d30605b`
+- 15 Dec 2026 18:34:47 IST: `send_reminder_for_document_sign` 204 PASS, request `POST https://api.boldsign.com/v1/document/remind?documentId=d51c2de0-e3bf-45ba-b760-b0aa9d30605b`
+- 15 Dec 2026 18:34:47 IST: `revoke_document` 204 PASS, request `POST https://api.boldsign.com/v1/document/revoke?documentId=d51c2de0-e3bf-45ba-b760-b0aa9d30605b`
+- First attempt at steps 12-15 (18:34 IST) returned 201/200/204/204, but the sent document's signer was the template's default signer (a different address), not the requested one. The executor folded signerName/signerEmail into `roles[].signerDetails`; the API ignores that object and falls back to the template default. Result: the signing, reminder and revoke emails went to the template's default signer address. Document d51c2de0-e3bf-45ba-b760-b0aa9d30605b is revoked.
+- Fix: checked https://developers.boldsign.com/documents/send-document-from-template (via llms-full.txt): roles take signerName/signerEmail flat. Removed the fold from `src/executor.py`, updated `body_shape_notes` in `src/tools_source.py` and the README note. `python3 src/generate.py` and `python3 src/validate.py` OK.
+- Added a signer check to step 13 so a fallback to the template default now fails the step.
+- Re-running steps 12-15 with the fix:
+- 15 Dec 2026 18:35:45 IST: phase `template` started, region US, api_key=None (network secret)
+- 15 Dec 2026 18:35:48 IST: `send_document_from_template` 201 PASS, request `POST https://api.boldsign.com/v1/template/send?templateId=558ce36f-2a24-4c26-b84f-6536c5f81193`
+- 15 Dec 2026 18:35:48 IST: `get_document_properties` 200 PASS, request `GET https://api.boldsign.com/v1/document/properties?documentId=4aac43d0-e2bf-45e4-9686-3df1123977ac`
+- 15 Dec 2026 18:35:48 IST: `send_reminder_for_document_sign` 204 PASS, request `POST https://api.boldsign.com/v1/document/remind?documentId=4aac43d0-e2bf-45e4-9686-3df1123977ac`
+- 15 Dec 2026 18:35:49 IST: `revoke_document` 204 PASS, request `POST https://api.boldsign.com/v1/document/revoke?documentId=4aac43d0-e2bf-45e4-9686-3df1123977ac`
+- Re-run of steps 12-15 passed (201/200/204/204); signer matches the requested address. Document revoked.
+- Updated HANDOVER.md (open item 1: 15 of 16 done; signerDetails decision reversed) and wrote scripts/sandbox_run_report.md.

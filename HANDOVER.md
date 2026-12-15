@@ -17,7 +17,7 @@ A single source (`src/tools_source.py`) and generator that emit OpenAI, Anthropi
 
 ## Open items before publishing (blocking)
 
-1. **Live test against the sandbox.** Every tool was validated structurally and the executor was dry-run, but no request was sent to the API because this session has no sandbox key. Run `executor.py` with a sandbox key for all 16 tools, including one real `send_document_from_template`, and fix any body-shape difference the API reports.
+1. **Live test against the sandbox.** 15 of 16 done on 15 Dec 2026, region US (see `scripts/sandbox_run_results.md` and `scripts/sandbox_run_log.md`). Steps 1-15 pass. `send_document_from_template` needed a fix (see Decisions taken). Remaining: step 16 `send_document`, waiting for a public PDF URL.
 2. **16 vs 61 tools.** The MCP docs list 16 tools. The BoldSign connector available in Claude today exposes 61 (edit_template, prefill_fields, sender identities, custom fields, embedded URLs, user and team management). Confirm with the API team which set the public hosted server exposes. If it is 61, v1.1 should add them; the source file is built so each is one dict.
 3. **Region endpoints.** The MCP overview page says one URL with region picked from the sign-in email; the blog and overview.md list four regional MCP URLs. The REST base URLs in `index.json` (api, api-eu, api-ca, api-au) are from the API explorer links in llms-full.txt. Confirm both before publishing.
 4. **`send_document` form-field schema.** The REST form-field model has more properties than the subset included (fonts, validation, conditional rules). The subset is enough for a first integration; confirm the enum of `fieldType` values with the API team.
@@ -28,7 +28,7 @@ A single source (`src/tools_source.py`) and generator that emit OpenAI, Anthropi
 - Scoped v1 to the 16 documented tools so the definitions match what the docs promise.
 - Removed MCP-connector-only parameters (`fields` response trimming, `sendReference`) because they have no REST equivalent.
 - Flattened nullable unions so the schemas work in OpenAI strict mode without edits.
-- Lifted `signerDetails` to flat fields on template roles for the model, with the fold done in the executor; this is the one place the function-calling shape differs from the REST body, and it is documented in the schema's `x-boldsign-rest.body_shape_notes`.
+- ~~Lifted `signerDetails` to flat fields on template roles for the model, with the fold done in the executor.~~ Reversed 15 Dec 2026 after the sandbox run: `POST /v1/template/send` takes `signerName`, `signerEmail` and `signerOrder` flat on each role, as the API reference shows. A nested `signerDetails` object is accepted with 201 but ignored, and the template's default signer receives the document. The executor no longer transforms any body; the model's shape and the REST body are now the same for all 16 tools. The schema the model sees did not change.
 - Named the file-upload tool `send_document` rather than the MCP's `start_sending_a_document`, because the MCP tool is interactive (MCP Apps UI) and has no function-calling equivalent.
 
 ## Sources used

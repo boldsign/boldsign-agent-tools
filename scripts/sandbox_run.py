@@ -236,7 +236,17 @@ class Runner:
         status, body = self.call("get_document_properties", {"documentId": did})
         if status == 200 and isinstance(body, dict):
             signers = body.get("signerDetails") or []
-            self.results["get_document_properties"]["notes"] = f"status {body.get('status')}, {len(signers)} signer(s)"
+            emails = [str(s.get("signerEmail", "")).lower() for s in signers]
+            intended = (self.args.signer_email or "").lower()
+            note = f"status {body.get('status')}, {len(signers)} signer(s)"
+            if intended and intended not in emails:
+                r = self.results["get_document_properties"]
+                r["result"] = "FAIL"
+                note += "; signer is NOT the address sent in step 12 (template default used)"
+                log("`get_document_properties` signer check FAILED: document signer differs from the requested signer")
+            else:
+                note += ", signer matches the requested address"
+            self.results["get_document_properties"]["notes"] = note
 
     def send_reminder_for_document_sign(self):
         did = self.state.get("template_doc_id")

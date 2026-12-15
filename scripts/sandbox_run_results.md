@@ -15,8 +15,8 @@ Region: US. Executor built with the API key attached by the environment's networ
 | 9 | `get_user` | 200 | PASS |  |
 | 10 | `list_teams` | 200 | PASS |  |
 | 11 | `get_team` | 200 | PASS |  |
-| 12 | `send_document_from_template` |  | NOT RUN |  |
-| 13 | `get_document_properties` |  | NOT RUN |  |
-| 14 | `send_reminder_for_document_sign` |  | NOT RUN |  |
-| 15 | `revoke_document` |  | NOT RUN |  |
-| 16 | `send_document` |  | NOT RUN |  |
+| 12 | `send_document_from_template` | 201 | PASS | documentId returned. Needed a fix: signer fields must be flat on the role, not under signerDetails (first attempt went to the template's default signer) |
+| 13 | `get_document_properties` | 200 | PASS | status InProgress, 1 signer(s), signer matches the requested address |
+| 14 | `send_reminder_for_document_sign` | 204 | PASS | reminder sent to the signer |
+| 15 | `revoke_document` | 204 | PASS | document revoked, sandbox clean |
+| 16 | `send_document` | - | PENDING | waiting for a public PDF URL from the user and approval to send |
