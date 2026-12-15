@@ -1,4 +1,4 @@
-# Current task: test the webhook handlers locally
+# Current task (done, pull request "Local tests for the webhook handlers"): test the webhook handlers locally
 
 Status of the work so far: the 16 tool definitions are verified (pull request #1, merged). The eight framework examples are written but blocked on an OpenAI key (draft pull request #2 on branch `examples/v1`, with its own task in that branch's TASKS.md). The two docs pages are merged unverified (pull request #3).
 

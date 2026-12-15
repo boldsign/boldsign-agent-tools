@@ -1,0 +1,13 @@
+{
+  "name": "boldsign-webhook-handler-tests",
+  "private": true,
+  "description": "Runs the Node webhook handler from docs/webhooks-for-agents.md for tests/webhook/test_handlers.py. Versions that ran on 15 Dec 2026 with Node 22.23.5.",
+  "type": "module",
+  "scripts": {
+    "handler": "tsx handler.ts"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "tsx": "4.23.16"
+  }
+}

@@ -1,0 +1,5 @@
+# Versions that ran on 15 Dec 2026 with Python 3.13.18
+fastapi==0.168.1
+uvicorn==0.54.0
+pytest==9.1.1
+httpx==0.29.0
