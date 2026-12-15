@@ -20,7 +20,7 @@ Environment variables every example reads:
 
 | Variable | Meaning |
 |---|---|
-| `BOLDSIGN_REGION` | US, EU, CA or AU. Default US. |
+| `BOLDSIGN_REGION` | US, EU, CA or AU for the REST base URL. Default US. The MCP server has one URL, https://mcp.boldsign.com/mcp, for every region. |
 | `BOLDSIGN_API_KEY` | Sandbox API key. Leave unset in a Claude Code cloud session where a network secret attaches it. |
 | `SIGNER_NAME`, `SIGNER_EMAIL` | The person who receives the test document. Use your own address. |
 | `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` | For the model. In a cloud session these are network secrets too. |

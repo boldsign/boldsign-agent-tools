@@ -12,7 +12,7 @@ Every file runs the scenario in `shared/scenario.md`: find a template, send it t
 ## Which path
 
 - **Function calling** when you ship software whose agent calls BoldSign: the API key stays in your backend, you choose exactly which tools the model gets, and your executor can enforce approval, logging or idempotency before any request leaves. Tools come from `dist/openai-tools.json` or `dist/anthropic-tools.json`; execution from `src/executor.py` or `shared/executor.ts`.
-- **MCP** when you want BoldSign to run the execution and the client to discover tools on its own. Nothing is imported from this repository; the example only shows how each framework connects to `mcp.boldsign.com`.
+- **MCP** when you want BoldSign to run the execution and the client to discover tools on its own. Nothing is imported from this repository; the example only shows how each framework connects to the one hosted URL, `https://mcp.boldsign.com/mcp`, which serves every region.
 
 Both paths end at the same REST endpoints. Every example hands the model only the four tools the task needs; that is the permission model, and it is deliberate.
 

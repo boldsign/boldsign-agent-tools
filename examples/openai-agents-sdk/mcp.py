@@ -14,12 +14,7 @@ import os
 from agents import Agent, Runner
 from agents.mcp import MCPServerStreamableHttp
 
-MCP_URLS = {
-    "US": "https://mcp.boldsign.com/mcp",
-    "EU": "https://mcp-eu.boldsign.com/mcp",
-    "CA": "https://mcp-ca.boldsign.com/mcp",
-    "AU": "https://mcp-au.boldsign.com/mcp",
-}
+MCP_URL = "https://mcp.boldsign.com/mcp"  # one hosted URL; the account region is picked at sign-in
 
 PROMPT = (
     'Find the template named "Template_Test_NDA". Send it to {name} at {email} with the title '
@@ -33,7 +28,7 @@ async def main() -> None:
     headers = {}
     if os.environ.get("BOLDSIGN_API_KEY"):
         headers["X-API-Key"] = os.environ["BOLDSIGN_API_KEY"]
-    url = MCP_URLS[os.environ.get("BOLDSIGN_REGION", "US")]
+    url = MCP_URL
 
     async with MCPServerStreamableHttp(
         name="boldsign",

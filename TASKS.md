@@ -6,8 +6,8 @@ Goal: run every file under `examples/` against the sandbox, fix anything an SDK 
 
 ## Before you start
 
-1. Network: the environment must allow `api.boldsign.com`, `mcp.boldsign.com`, `api.openai.com` and `api.anthropic.com`, with network secrets for each: BoldSign key as `X-API-KEY` on both BoldSign hosts, OpenAI key as `Authorization: Bearer` on api.openai.com, Anthropic key as `x-api-key` on api.anthropic.com. Check the BoldSign one with `list_users` through the executor as before. Check the model keys by running the smallest example first. If a secret is missing, stop and tell the user which host.
-2. Ask the user for `SIGNER_NAME` and `SIGNER_EMAIL` (their own address) and `BOLDSIGN_REGION`. Export them for the session.
+1. Network: the environment must allow `api.boldsign.com`, `mcp.boldsign.com`, `api.openai.com` and `api.anthropic.com`, with network secrets for each: BoldSign key as `X-API-KEY` on both BoldSign hosts, OpenAI key as `Authorization: Bearer` on api.openai.com, Anthropic key as `x-api-key` on api.anthropic.com. If only the Anthropic key is present, run the two `claude-agent-sdk` examples and stop; the other six wait for the OpenAI key (decision 15 Dec 2026). Check the BoldSign one with `list_users` through the executor as before. Check the model keys by running the smallest example first. If a secret is missing, stop and tell the user which host.
+2. Ask the user for `SIGNER_NAME` and `SIGNER_EMAIL` (their own address) and `BOLDSIGN_REGION` (REST only; the MCP server has one URL for every region). Export them for the session.
 3. The SDK examples read `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` from the environment to construct their clients. In a cloud session where the secret is attached at the proxy, set each to any non-empty placeholder such as `proxy` so the SDK does not refuse to start; the proxy replaces the header. If a provider SDK rejects the placeholder format, note it and ask the user.
 4. Confirm the sandbox has a template named `Template_Test_NDA` with one role (`list_templates` through the executor).
 

@@ -14,12 +14,8 @@ from langchain.agents import create_agent
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain_openai import ChatOpenAI
 
-MCP_URLS = {
-    "US": "https://mcp.boldsign.com/mcp",
-    "EU": "https://mcp-eu.boldsign.com/mcp",
-    "CA": "https://mcp-ca.boldsign.com/mcp",
-    "AU": "https://mcp-au.boldsign.com/mcp",
-}
+MCP_URL = "https://mcp.boldsign.com/mcp"  # one hosted URL; the account region is picked at sign-in
+
 ALLOWED = {"list_templates", "send_document_from_template", "get_document_properties", "revoke_document"}
 
 PROMPT = (
@@ -37,7 +33,7 @@ async def main() -> None:
     client = MultiServerMCPClient({
         "boldsign": {
             "transport": "streamable_http",
-            "url": MCP_URLS[os.environ.get("BOLDSIGN_REGION", "US")],
+            "url": MCP_URL,
             "headers": headers,
         }
     })

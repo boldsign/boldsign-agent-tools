@@ -10,12 +10,7 @@
  */
 import { query } from "@anthropic-ai/claude-agent-sdk";
 
-const MCP_URLS: Record<string, string> = {
-  US: "https://mcp.boldsign.com/mcp",
-  EU: "https://mcp-eu.boldsign.com/mcp",
-  CA: "https://mcp-ca.boldsign.com/mcp",
-  AU: "https://mcp-au.boldsign.com/mcp",
-};
+const MCP_URL = "https://mcp.boldsign.com/mcp"; // one hosted URL; the account region is picked at sign-in
 
 const name = process.env.SIGNER_NAME!;
 const email = process.env.SIGNER_EMAIL!;
@@ -38,7 +33,7 @@ for await (const message of query({
       "You manage eSignature documents in BoldSign. Use the tools; never guess IDs. " +
       "After sending, always read the document back before reporting success.",
     mcpServers: {
-      boldsign: { type: "http", url: MCP_URLS[process.env.BOLDSIGN_REGION ?? "US"], headers },
+      boldsign: { type: "http", url: MCP_URL, headers },
     },
     allowedTools: allowed,
     permissionMode: "bypassPermissions",
