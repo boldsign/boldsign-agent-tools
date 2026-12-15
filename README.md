@@ -72,7 +72,7 @@ Agents rarely need all 16. Filter by `category` or by the `readOnly` flag in `js
 
 - Property names are the camelCase names the MCP server uses. The executor turns them into the query string or JSON body the REST endpoint expects.
 - No `anyOf` or nullable unions, so the definitions pass OpenAI strict mode and Anthropic tool use unchanged. Optional fields are simply absent from `required`.
-- `send_document_from_template` takes flat `signerName` and `signerEmail` per role; the REST body nests them under `signerDetails`. `executor.py` does that fold. If you write your own executor, copy `_fold_template_roles`.
+- `send_document_from_template` takes flat `signerName` and `signerEmail` per role, the same shape as the REST body. Send the roles unchanged; do not nest them under `signerDetails`, which the API ignores (the template's default signer is used instead).
 - `send_document` uses `fileUrls` so the call stays JSON. The endpoint also accepts multipart uploads; use the REST docs for that.
 
 ## Safety notes for agent builders

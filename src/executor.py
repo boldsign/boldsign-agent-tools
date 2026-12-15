@@ -25,27 +25,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 INDEX_PATH = os.path.join(os.path.dirname(HERE), "dist", "json-schema", "index.json")
 
 
-def _fold_template_roles(args):
-    """send_document_from_template: lift flat signer fields into signerDetails,
-    which is the shape the REST endpoint expects."""
-    args = dict(args)
-    roles = []
-    for role in args.get("roles", []):
-        role = dict(role)
-        details = {}
-        for key in ("signerName", "signerEmail", "signerOrder"):
-            if key in role:
-                details[key] = role.pop(key)
-        if details:
-            role["signerDetails"] = details
-        roles.append(role)
-    args["roles"] = roles
-    return args
-
-
-BODY_TRANSFORMS = {
-    "send_document_from_template": _fold_template_roles,
-}
+# Tool-specific body transforms, keyed by tool name. Empty: every tool's
+# arguments already match its REST body. (send_document_from_template used to
+# fold signer fields into signerDetails; the API ignores that shape.)
+BODY_TRANSFORMS = {}
 
 
 class BoldSignExecutor:
