@@ -22,6 +22,7 @@ A single source (`src/tools_source.py`) and generator that emit OpenAI, Anthropi
 3. **Region endpoints.** The MCP overview page says one URL with region picked from the sign-in email; the blog and overview.md list four regional MCP URLs. The REST base URLs in `index.json` (api, api-eu, api-ca, api-au) are from the API explorer links in llms-full.txt. Confirm both before publishing.
 4. **`send_document` form-field schema.** The REST form-field model has more properties than the subset included (fonts, validation, conditional rules). The subset is enough for a first integration; confirm the enum of `fieldType` values with the API team.
 5. **Plan wording.** README says live sending needs the BoldSign Enterprise API plan, from the MCP landing page. Confirm the plan name and whether the rule applies to REST and function calling, not only MCP.
+6. **Examples not yet run (15 Dec 2026).** See `examples/RESULTS.md`. All eight install and import or type-check; none has done a sandbox run. Blockers: no OpenAI key (six examples), Anthropic key cannot be a network secret (two examples), and the hosted MCP server now exposes a 12-tool gateway (`search_tools`, `describe_tool`, `call_read_tool`, `call_tool`, plus send and review-card tools) instead of the 16 named tools, so the four MCP examples get no BoldSign tools (three) or an unrestricted `call_tool` (one). Decide how the MCP examples should restrict tools before running them. This also bears on item 2.
 
 ## Decisions taken
 

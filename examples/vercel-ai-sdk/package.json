@@ -7,7 +7,7 @@
     "function-calling": "tsx function_calling.ts"
   },
   "dependencies": {
-    "@ai-sdk/mcp": "1.x",
+    "@ai-sdk/mcp": "0.0.x",
     "@ai-sdk/openai": "2.x",
     "@modelcontextprotocol/sdk": "1.x",
     "ai": "5.x"
