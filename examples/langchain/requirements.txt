@@ -1,0 +1,4 @@
+langchain==1.*
+langchain-openai>=0.3
+langchain-mcp-adapters>=0.1
+jsonschema>=4.23
